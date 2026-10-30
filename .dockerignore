@@ -1,0 +1,16 @@
+# Keep the build context small: no data, environments, notebooks or reports
+data/
+.venv/
+venv/
+notebooks/
+reports/
+tests/
+models/full_model.joblib
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.git/
+.vscode/
+*.md
+!README.md

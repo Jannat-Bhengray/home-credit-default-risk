@@ -1,0 +1,11 @@
+[21:38:13] train=(246005, 201) test=(61502, 201) positive rate train=0.0807 test=0.0807
+[21:38:17] features kept=139 (application=75, history=64), dropped=61
+[00:21:45] baseline | logistic_regression | all tables   CV ROC-AUC=0.7647 ± 0.0015  PR-AUC=0.2474  (163.5 min)
+[00:25:43] baseline | decision_tree | all tables         CV ROC-AUC=0.7192 ± 0.0015  PR-AUC=0.1983  (3.9 min)
+[00:28:35] baseline | random_forest | all tables         CV ROC-AUC=0.7597 ± 0.0022  PR-AUC=0.2410  (2.8 min)
+[00:32:40] baseline | hist_gradient_boosting | all tables CV ROC-AUC=0.7776 ± 0.0029  PR-AUC=0.2670  (4.1 min)
+[00:34:31] experiment | logistic_regression | StandardScaler CV ROC-AUC=0.7670 ± 0.0012  PR-AUC=0.2466  (1.8 min)
+[00:38:28] experiment | hist_gradient_boosting | application table only CV ROC-AUC=0.7596 ± 0.0016  PR-AUC=0.2422  (3.9 min)
+[00:38:28] tuning: ['hist_gradient_boosting', 'logistic_regression']
+[02:30:59] tuned hist_gradient_boosting: CV ROC-AUC=0.7799 params={'min_samples_leaf': 400, 'max_leaf_nodes': 63, 'max_features': 0.8, 'learning_rate': 0.03, 'l2_regularization': 0.0, 'class_weight': None} (112.5 min)
+[04:56:42] tuned logistic_regression: CV ROC-AUC=0.7648 params={'C': 0.01} (145.7 min)

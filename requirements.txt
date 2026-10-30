@@ -1,0 +1,11 @@
+# Full development environment: data processing, EDA, training, tests
+-r requirements-api.txt
+pyarrow==26.0.0
+psutil==7.2.2
+matplotlib==3.11.2
+seaborn==0.13.2
+notebook==7.6.3
+nbconvert==7.17.2
+ipykernel==7.4.0
+pytest==9.2.0
+httpx==0.28.1

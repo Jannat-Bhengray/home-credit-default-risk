@@ -1,0 +1,31 @@
+[19:43:46] train=(246005, 201) test=(61502, 201) positive rate train=0.0807 test=0.0807
+[19:43:47] features kept=139 (application=75, history=64), dropped=61
+[19:43:47] (loaded checkpoint) baseline | logistic_regression | all tables
+[19:43:47] baseline | logistic_regression | all tables   CV ROC-AUC=0.7647 ± 0.0015  PR-AUC=0.2474  (17.9 min)
+[19:43:47] (loaded checkpoint) baseline | decision_tree | all tables
+[19:43:47] baseline | decision_tree | all tables         CV ROC-AUC=0.7192 ± 0.0015  PR-AUC=0.1983  (3.8 min)
+[19:43:47] (loaded checkpoint) baseline | random_forest | all tables
+[19:43:47] baseline | random_forest | all tables         CV ROC-AUC=0.7597 ± 0.0022  PR-AUC=0.2410  (3.5 min)
+[19:43:48] (loaded checkpoint) baseline | hist_gradient_boosting | all tables
+[19:43:48] baseline | hist_gradient_boosting | all tables CV ROC-AUC=0.7776 ± 0.0029  PR-AUC=0.2670  (4.6 min)
+[19:43:48] (loaded checkpoint) experiment | logistic_regression | StandardScaler
+[19:43:48] experiment | logistic_regression | StandardScaler CV ROC-AUC=0.7670 ± 0.0012  PR-AUC=0.2466  (2.9 min)
+[19:43:48] (loaded checkpoint) experiment | hist_gradient_boosting | application table only
+[19:43:48] experiment | hist_gradient_boosting | application table only CV ROC-AUC=0.7596 ± 0.0016  PR-AUC=0.2422  (2.8 min)
+[19:43:48] tuning: ['hist_gradient_boosting', 'logistic_regression']
+[19:43:48] (loaded checkpoint) tuned hist_gradient_boosting: CV ROC-AUC=0.7799 params={'min_samples_leaf': 400, 'max_leaf_nodes': 63, 'max_features': 0.8, 'learning_rate': 0.03, 'l2_regularization': 0.0, 'class_weight': None}
+[19:43:48] (loaded checkpoint) tuned logistic_regression: CV ROC-AUC=0.7648 params={'C': 0.01}
+[19:43:48] (loaded checkpoint) tuned | hist_gradient_boosting | all tables
+[19:43:48] tuned | hist_gradient_boosting | all tables   CV ROC-AUC=0.7799 ± 0.0031  PR-AUC=0.2684  (9.5 min)
+[19:43:49] (loaded checkpoint) experiment | hist_gradient_boosting | tuned + sparse history kept
+[19:43:49] experiment | hist_gradient_boosting | tuned + sparse history kept CV ROC-AUC=0.7823 ± 0.0030  PR-AUC=0.2733  (6.5 min)
+[19:43:49] adopting the sparse-history feature set (155 features)
+[20:02:03] permutation importance done (18.2 min); compact features: ['EXT_SOURCE_2', 'EXT_SOURCE_3', 'AMT_ANNUITY', 'EXT_SOURCE_1', 'AMT_CREDIT', 'AMT_GOODS_PRICE', 'POS_CNT_INSTALMENT_FUTURE_MEAN', 'INST_LATE_SHARE', 'DAYS_EMPLOYED', 'DAYS_BIRTH', 'OCCUPATION_TYPE', 'NAME_FAMILY_STATUS', 'PREV_CREDIT_TO_APPLICATION_MEAN', 'OWN_CAR_AGE', 'NAME_EDUCATION_TYPE', 'BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX', 'CC_CNT_DRAWINGS_CURRENT_MEAN', 'DAYS_ID_PUBLISH', 'BUREAU_DAYS_CREDIT_MAX', 'INST_DAYS_LATE_MEAN', 'PREV_AMT_ANNUITY_MEAN', 'INST_AMT_PAYMENT_SUM', 'BUREAU_DAYS_CREDIT_ENDDATE_MAX', 'PREV_REFUSAL_RATE', 'INST_PAYMENT_SHORTFALL_MAX']
+[20:03:56] compact | hist_gradient_boosting | top 25 of 155 raw inputs CV ROC-AUC=0.7761 ± 0.0024  PR-AUC=0.2610  (1.9 min)
+[20:03:56] refitting final models on the full training set
+[20:15:30] TEST baseline_logistic_regression                       ROC-AUC=0.7691 PR-AUC=0.2558 P=0.254 R=0.410 F1=0.313 Acc=0.855
+[20:15:30] TEST full_hist_gradient_boosting                        ROC-AUC=0.7864 PR-AUC=0.2879 P=0.282 R=0.431 F1=0.341 Acc=0.866
+[20:15:30] TEST compact_hist_gradient_boosting                     ROC-AUC=0.7796 PR-AUC=0.2693 P=0.271 R=0.441 F1=0.335 Acc=0.859
+[20:15:30] TEST compact_hist_gradient_boosting_cost_threshold      ROC-AUC=0.7796 PR-AUC=0.2693 P=0.276 R=0.418 F1=0.333 Acc=0.864
+[20:15:33] saved model.joblib, full_model.joblib, metadata.json  total 31.8 min
+exit code: 0 

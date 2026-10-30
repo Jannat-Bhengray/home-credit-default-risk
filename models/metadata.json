@@ -1,0 +1,429 @@
+{
+  "model_name": "compact_hist_gradient_boosting",
+  "trained_at_utc": "2026-10-30T14:45:33+00:00",
+  "quick_mode": false,
+  "sklearn_version": "1.9.1",
+  "pandas_version": "3.1.0",
+  "random_state": 42,
+  "target": {
+    "column": "TARGET",
+    "label_mapping": {
+      "0": "no_payment_difficulties",
+      "1": "payment_difficulties"
+    },
+    "positive_class_meaning": "payment difficulties (late payment on early instalments)"
+  },
+  "threshold": 0.16225692996883964,
+  "threshold_selection": "maximises F1 on out-of-fold training predictions",
+  "cost_optimal_threshold": 0.16999999999999998,
+  "risk_bands": {
+    "low": [
+      0.0,
+      0.08112846498441982
+    ],
+    "medium": [
+      0.08112846498441982,
+      0.16225692996883964
+    ],
+    "high": [
+      0.16225692996883964,
+      1.0
+    ]
+  },
+  "best_params": {
+    "min_samples_leaf": 400,
+    "max_leaf_nodes": 63,
+    "max_features": 0.8,
+    "learning_rate": 0.03,
+    "l2_regularization": 0.0,
+    "class_weight": null
+  },
+  "features": [
+    {
+      "name": "EXT_SOURCE_2",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.0021,
+      "description": "Normalized score from external data source",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 0.855,
+      "example": 0.5662
+    },
+    {
+      "name": "EXT_SOURCE_3",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.1981,
+      "description": "Normalized score from external data source",
+      "type": "numeric",
+      "min": 0.0005,
+      "max": 0.896,
+      "example": 0.5353
+    },
+    {
+      "name": "AMT_ANNUITY",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Loan annuity",
+      "type": "numeric",
+      "min": 1616.0,
+      "max": 258026.0,
+      "example": 24903.0
+    },
+    {
+      "name": "EXT_SOURCE_1",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.5641,
+      "description": "Normalized score from external data source",
+      "type": "numeric",
+      "min": 0.0146,
+      "max": 0.9627,
+      "example": 0.5056
+    },
+    {
+      "name": "AMT_CREDIT",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Credit amount of the loan",
+      "type": "numeric",
+      "min": 45000.0,
+      "max": 4050000.0,
+      "example": 513000.0
+    },
+    {
+      "name": "AMT_GOODS_PRICE",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0009,
+      "description": "For consumer loans it is the price of the goods for which the loan is given",
+      "type": "numeric",
+      "min": 40500.0,
+      "max": 4050000.0,
+      "example": 450000.0
+    },
+    {
+      "name": "POS_CNT_INSTALMENT_FUTURE_MEAN",
+      "source": "POS_CASH_balance.csv",
+      "required": false,
+      "missing_rate_train": 0.0588,
+      "description": "Aggregated applicant history from POS_CASH_balance.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 60.0,
+      "example": 6.9552
+    },
+    {
+      "name": "INST_LATE_SHARE",
+      "source": "installments_payments.csv",
+      "required": false,
+      "missing_rate_train": 0.0515,
+      "description": "Aggregated applicant history from installments_payments.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 1.0,
+      "example": 0.0188
+    },
+    {
+      "name": "DAYS_EMPLOYED",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "How many days before the application the person started current employment",
+      "type": "numeric",
+      "min": -17912.0,
+      "max": 365243.0,
+      "example": -1216.0
+    },
+    {
+      "name": "DAYS_BIRTH",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Client's age in days at the time of application",
+      "type": "numeric",
+      "min": -25229.0,
+      "max": -7489.0,
+      "example": -15747.0
+    },
+    {
+      "name": "OCCUPATION_TYPE",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.313,
+      "description": "What kind of occupation does the client have",
+      "type": "categorical",
+      "categories": [
+        "Accountants",
+        "Cleaning staff",
+        "Cooking staff",
+        "Core staff",
+        "Drivers",
+        "HR staff",
+        "High skill tech staff",
+        "IT staff",
+        "Laborers",
+        "Low-skill Laborers",
+        "Managers",
+        "Medicine staff",
+        "Private service staff",
+        "Realty agents",
+        "Sales staff",
+        "Secretaries",
+        "Security staff",
+        "Waiters/barmen staff"
+      ],
+      "example": "Laborers"
+    },
+    {
+      "name": "NAME_FAMILY_STATUS",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Family status of the client",
+      "type": "categorical",
+      "categories": [
+        "Civil marriage",
+        "Married",
+        "Separated",
+        "Single / not married",
+        "Unknown",
+        "Widow"
+      ],
+      "example": "Married"
+    },
+    {
+      "name": "PREV_CREDIT_TO_APPLICATION_MEAN",
+      "source": "previous_application.csv",
+      "required": false,
+      "missing_rate_train": 0.0568,
+      "description": "Aggregated applicant history from previous_application.csv",
+      "type": "numeric",
+      "min": 0.2,
+      "max": 10.18,
+      "example": 1.0209
+    },
+    {
+      "name": "OWN_CAR_AGE",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.6596,
+      "description": "Age of client's car",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 91.0,
+      "example": 9.0
+    },
+    {
+      "name": "NAME_EDUCATION_TYPE",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Level of highest education the client achieved",
+      "type": "categorical",
+      "categories": [
+        "Academic degree",
+        "Higher education",
+        "Incomplete higher",
+        "Lower secondary",
+        "Secondary / secondary special"
+      ],
+      "example": "Secondary / secondary special"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX",
+      "source": "bureau.csv / bureau_balance.csv",
+      "required": false,
+      "missing_rate_train": 0.402,
+      "description": "Aggregated applicant history from bureau.csv / bureau_balance.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 115987184.0,
+      "example": 0.0
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_CURRENT_MEAN",
+      "source": "credit_card_balance.csv",
+      "required": false,
+      "missing_rate_train": 0.717,
+      "description": "Aggregated applicant history from credit_card_balance.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 118.25,
+      "example": 0.2159
+    },
+    {
+      "name": "DAYS_ID_PUBLISH",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "How many days before the application did client change the identity document with which he applied for the loan",
+      "type": "numeric",
+      "min": -7197.0,
+      "max": 0.0,
+      "example": -3256.0
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_MAX",
+      "source": "bureau.csv / bureau_balance.csv",
+      "required": false,
+      "missing_rate_train": 0.1434,
+      "description": "Aggregated applicant history from bureau.csv / bureau_balance.csv",
+      "type": "numeric",
+      "min": -2922.0,
+      "max": 0.0,
+      "example": -300.0
+    },
+    {
+      "name": "INST_DAYS_LATE_MEAN",
+      "source": "installments_payments.csv",
+      "required": false,
+      "missing_rate_train": 0.0515,
+      "description": "Aggregated applicant history from installments_payments.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 1885.0,
+      "example": 0.0385
+    },
+    {
+      "name": "PREV_AMT_ANNUITY_MEAN",
+      "source": "previous_application.csv",
+      "required": false,
+      "missing_rate_train": 0.0549,
+      "description": "Aggregated applicant history from previous_application.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 300425.0,
+      "example": 11987.0
+    },
+    {
+      "name": "INST_AMT_PAYMENT_SUM",
+      "source": "installments_payments.csv",
+      "required": false,
+      "missing_rate_train": 0.0515,
+      "description": "Aggregated applicant history from installments_payments.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 25537054.0,
+      "example": 319321.0
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_ENDDATE_MAX",
+      "source": "bureau.csv / bureau_balance.csv",
+      "required": false,
+      "missing_rate_train": 0.1507,
+      "description": "Aggregated applicant history from bureau.csv / bureau_balance.csv",
+      "type": "numeric",
+      "min": -41875.0,
+      "max": 31199.0,
+      "example": 912.0
+    },
+    {
+      "name": "PREV_REFUSAL_RATE",
+      "source": "previous_application.csv",
+      "required": false,
+      "missing_rate_train": 0.0535,
+      "description": "Aggregated applicant history from previous_application.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 1.0,
+      "example": 0.0
+    },
+    {
+      "name": "INST_PAYMENT_SHORTFALL_MAX",
+      "source": "installments_payments.csv",
+      "required": false,
+      "missing_rate_train": 0.0515,
+      "description": "Aggregated applicant history from installments_payments.csv",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 2424726.0,
+      "example": 0.0
+    }
+  ],
+  "full_model_feature_count": 155,
+  "train_rows": 246005,
+  "test_rows": 61502,
+  "train_positive_rate": 0.08073006646206378,
+  "cv": {
+    "compact": {
+      "cv_roc_auc_mean": 0.7760895377099843,
+      "cv_roc_auc_std": 0.00236558096332855,
+      "cv_pr_auc_mean": 0.2610096824777179,
+      "oof_threshold": 0.16225692996883964,
+      "oof_accuracy": 0.8566573850124998,
+      "oof_precision": 0.2619834966158791,
+      "oof_recall": 0.42683786505538773,
+      "oof_f1": 0.32468353218300555,
+      "fit_minutes": 1.8907841046651204
+    },
+    "full": {
+      "cv_roc_auc_mean": 0.7822554214116216,
+      "cv_roc_auc_std": 0.0030138269908813477,
+      "cv_pr_auc_mean": 0.2732687829502613,
+      "oof_threshold": 0.1665063235611519,
+      "oof_accuracy": 0.8636897624032032,
+      "oof_precision": 0.27460354093172,
+      "oof_recall": 0.4193856998992951,
+      "oof_f1": 0.33189217190332926,
+      "fit_minutes": 6.523929111162821
+    }
+  },
+  "test_metrics": {
+    "baseline_logistic_regression": {
+      "roc_auc": 0.769132541975693,
+      "pr_auc": 0.2557845912954792,
+      "threshold": 0.6838669759160381,
+      "accuracy": 0.8550616240122273,
+      "precision": 0.25377229080932784,
+      "recall": 0.40986908358509566,
+      "f1": 0.31346272335181763,
+      "tn": 50553,
+      "fp": 5984,
+      "fn": 2930,
+      "tp": 2035
+    },
+    "full_hist_gradient_boosting": {
+      "roc_auc": 0.7864041943782467,
+      "pr_auc": 0.2878814197619094,
+      "threshold": 0.1665063235611519,
+      "accuracy": 0.8656466456375402,
+      "precision": 0.28245382585751977,
+      "recall": 0.4312185297079557,
+      "f1": 0.3413312076524512,
+      "tn": 51098,
+      "fp": 5439,
+      "fn": 2824,
+      "tp": 2141
+    },
+    "compact_hist_gradient_boosting": {
+      "roc_auc": 0.7796029410892431,
+      "pr_auc": 0.2692739612610704,
+      "threshold": 0.16225692996883964,
+      "accuracy": 0.8589151572306591,
+      "precision": 0.2705242334322453,
+      "recall": 0.4406847935548842,
+      "f1": 0.3352486018539799,
+      "tn": 50637,
+      "fp": 5900,
+      "fn": 2777,
+      "tp": 2188
+    },
+    "compact_hist_gradient_boosting_cost_threshold": {
+      "roc_auc": 0.7796029410892431,
+      "pr_auc": 0.2692739612610704,
+      "threshold": 0.16999999999999998,
+      "accuracy": 0.8644434327338948,
+      "precision": 0.27597661440340154,
+      "recall": 0.41832829808660627,
+      "f1": 0.33255944279881516,
+      "tn": 51088,
+      "fp": 5449,
+      "fn": 2888,
+      "tp": 2077
+    }
+  }
+}
