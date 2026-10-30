@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from src.config import DAYS_EMPLOYED_SENTINEL, METADATA_PATH
-from src.predict import load_artifacts, predict
+from src.predict import load_artifacts, load_fallback_artifacts, predict
 
 # Log only request counts and latency - never applicant data.
 logger = logging.getLogger("home_credit_api")
@@ -88,7 +88,10 @@ class PredictionResponse(BaseModel):
     predicted_label: str
     risk_band: Literal["low", "medium", "high"]
     threshold: float
-    model_name: str
+    model_name: str = Field(description="The model that produced this score")
+    reliability: Literal["standard", "reduced", "low"] = Field(
+        description="standard: history and external scores given; reduced: no history field "
+                    "(scored by the application-only fallback); low: no external score given")
     warnings: list[str]
     disclaimer: str
 
@@ -106,6 +109,11 @@ async def lifespan(app: FastAPI):
     except Exception as exc:  # noqa: BLE001 - report any loading problem via /health
         app.state.model_loaded, app.state.metadata, app.state.load_error = False, None, str(exc)
         logger.error("model could not be loaded: %s", exc)
+    fallback = load_fallback_artifacts()
+    app.state.fallback_name = fallback[1]["model_name"] if fallback else None
+    if fallback is None:
+        logger.warning("application-only fallback not available: requests without history "
+                       "will be scored by the compact model")
     app.state.request_count = 0
     yield
 
@@ -144,6 +152,8 @@ def root():
         "name": "Home Credit Default Risk API",
         "version": API_VERSION,
         "objective": "Estimate the probability of payment difficulties (TARGET=1) for a loan applicant",
+        "routing": "requests without any credit-history field are scored by an application-only "
+                   "fallback model; every response states its reliability level",
         "endpoints": {"GET /health": "service and model status",
                       "POST /predict": "score one applicant",
                       "GET /docs": "interactive Swagger UI"},
@@ -162,6 +172,8 @@ def health(request: Request):
         "trained_at_utc": meta["trained_at_utc"] if meta else None,
         "n_features": len(meta["features"]) if meta else 0,
         "threshold": meta["threshold"] if meta else None,
+        "fallback_model_loaded": state.fallback_name is not None,
+        "fallback_model_name": state.fallback_name,
         "error": None if state.model_loaded else "model artifact unavailable",
     }
 
@@ -172,10 +184,10 @@ def predict_endpoint(applicant: ApplicantFeatures, request: Request):  # type: i
     if not state.model_loaded:
         raise HTTPException(status_code=503, detail="Model is not available. Train it with: python -m src.train")
     try:
-        result = predict([applicant.model_dump()])[0]
+        result = predict([applicant.model_dump()], serving=True)[0]
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception:  # noqa: BLE001 - don't leak internals or applicant data
         logger.exception("prediction failed")
         raise HTTPException(status_code=500, detail="Prediction failed due to an internal error.")
-    return {**result, "model_name": state.metadata["model_name"], "disclaimer": DISCLAIMER}
+    return {**result, "disclaimer": DISCLAIMER}

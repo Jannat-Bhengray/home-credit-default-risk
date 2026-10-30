@@ -1,0 +1,351 @@
+{
+  "created_utc": "2026-10-30T17:14:13+00:00",
+  "methodology": {
+    "purpose": "Measure how the served compact model's predictions change when credit-history inputs are unavailable, as happens when an API caller omits them.",
+    "model": "models/model.joblib (unchanged; not retrained)",
+    "model_trained_at_utc": "2026-10-30T14:45:33+00:00",
+    "sklearn_version": "1.9.1",
+    "data": "held-out test split rebuilt exactly as in src/train.py (test_size=0.2, stratified, random_state=42)",
+    "reproduces_saved_test_predictions": true,
+    "blanking": "blanked inputs are set to NaN; HistGradientBoosting routes NaN down the missing-value branch learned in training, where NaN in a history aggregate meant 'no record in that table'",
+    "threshold": 0.16225692996883964,
+    "threshold_source": "metadata.json (F1-optimal on out-of-fold training predictions)",
+    "risk_bands": "low < threshold/2 <= medium < threshold <= high",
+    "caveat": "This evaluates the served model under missing inputs. It is not an evaluation of a model trained on application data only; that would require a separate training experiment."
+  },
+  "history_features": [
+    "POS_CNT_INSTALMENT_FUTURE_MEAN",
+    "INST_LATE_SHARE",
+    "PREV_CREDIT_TO_APPLICATION_MEAN",
+    "BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX",
+    "CC_CNT_DRAWINGS_CURRENT_MEAN",
+    "BUREAU_DAYS_CREDIT_MAX",
+    "INST_DAYS_LATE_MEAN",
+    "PREV_AMT_ANNUITY_MEAN",
+    "INST_AMT_PAYMENT_SUM",
+    "BUREAU_DAYS_CREDIT_ENDDATE_MAX",
+    "PREV_REFUSAL_RATE",
+    "INST_PAYMENT_SHORTFALL_MAX"
+  ],
+  "test_applicants_with_no_history_at_all": {
+    "n": 432,
+    "share": 0.007
+  },
+  "conditions": {
+    "as_trained": {
+      "description": "All 25 inputs with their real values (the reported test result).",
+      "blanked_features": [],
+      "metrics": {
+        "roc_auc": 0.7796,
+        "pr_auc": 0.2693,
+        "threshold": 0.1623,
+        "accuracy": 0.8589,
+        "precision": 0.2705,
+        "recall": 0.4407,
+        "f1": 0.3352,
+        "tp": 2188,
+        "fp": 5900,
+        "fn": 2777,
+        "tn": 50637,
+        "n": 61502,
+        "flagged_rate": 0.1315,
+        "mean_predicted_probability": 0.0801,
+        "observed_default_rate": 0.0807
+      }
+    },
+    "history_blanked_all": {
+      "description": "All 12 history aggregates set to missing; the 13 application inputs unchanged. Equivalent to an API request that omits every history field.",
+      "blanked_features": [
+        "POS_CNT_INSTALMENT_FUTURE_MEAN",
+        "INST_LATE_SHARE",
+        "PREV_CREDIT_TO_APPLICATION_MEAN",
+        "BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX",
+        "CC_CNT_DRAWINGS_CURRENT_MEAN",
+        "BUREAU_DAYS_CREDIT_MAX",
+        "INST_DAYS_LATE_MEAN",
+        "PREV_AMT_ANNUITY_MEAN",
+        "INST_AMT_PAYMENT_SUM",
+        "BUREAU_DAYS_CREDIT_ENDDATE_MAX",
+        "PREV_REFUSAL_RATE",
+        "INST_PAYMENT_SHORTFALL_MAX"
+      ],
+      "metrics": {
+        "roc_auc": 0.7523,
+        "pr_auc": 0.2451,
+        "threshold": 0.1623,
+        "accuracy": 0.84,
+        "precision": 0.2347,
+        "recall": 0.4346,
+        "f1": 0.3048,
+        "tp": 2158,
+        "fp": 7035,
+        "fn": 2807,
+        "tn": 49502,
+        "n": 61502,
+        "flagged_rate": 0.1495,
+        "mean_predicted_probability": 0.0886,
+        "observed_default_rate": 0.0807
+      },
+      "change_vs_as_trained": {
+        "median_abs_change": 0.0185,
+        "mean_abs_change": 0.0304,
+        "p90_abs_change": 0.0737,
+        "share_abs_change_gt_0.05": 0.1886,
+        "share_probability_higher": 0.6382,
+        "share_predicted_class_changed": 0.0799
+      },
+      "risk_band_transitions": {
+        "high": {
+          "high": 6183,
+          "low": 258,
+          "medium": 1647
+        },
+        "low": {
+          "high": 382,
+          "low": 35612,
+          "medium": 6288
+        },
+        "medium": {
+          "high": 2628,
+          "low": 2549,
+          "medium": 5955
+        }
+      },
+      "calibration_by_decile": {
+        "mean_predicted": [
+          0.0115,
+          0.0213,
+          0.0313,
+          0.0418,
+          0.0536,
+          0.0678,
+          0.0868,
+          0.1154,
+          0.1641,
+          0.2927
+        ],
+        "observed_rate": [
+          0.0138,
+          0.0207,
+          0.0322,
+          0.0377,
+          0.0478,
+          0.0592,
+          0.0785,
+          0.101,
+          0.1426,
+          0.2738
+        ]
+      }
+    },
+    "history_blanked_bureau": {
+      "description": "Only the 3 bureau aggregate(s) set to missing (partial history).",
+      "blanked_features": [
+        "BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX",
+        "BUREAU_DAYS_CREDIT_MAX",
+        "BUREAU_DAYS_CREDIT_ENDDATE_MAX"
+      ],
+      "metrics": {
+        "roc_auc": 0.7731,
+        "pr_auc": 0.2614,
+        "threshold": 0.1623,
+        "accuracy": 0.8358,
+        "precision": 0.2406,
+        "recall": 0.4796,
+        "f1": 0.3204,
+        "tp": 2381,
+        "fp": 7515,
+        "fn": 2584,
+        "tn": 49022,
+        "n": 61502,
+        "flagged_rate": 0.1609,
+        "mean_predicted_probability": 0.0927,
+        "observed_default_rate": 0.0807
+      },
+      "change_vs_as_trained": {
+        "median_abs_change": 0.0093,
+        "mean_abs_change": 0.017,
+        "p90_abs_change": 0.044,
+        "share_abs_change_gt_0.05": 0.0789,
+        "share_probability_higher": 0.7047,
+        "share_predicted_class_changed": 0.0422
+      }
+    },
+    "history_blanked_previous_application": {
+      "description": "Only the 3 previous_application aggregate(s) set to missing (partial history).",
+      "blanked_features": [
+        "PREV_CREDIT_TO_APPLICATION_MEAN",
+        "PREV_AMT_ANNUITY_MEAN",
+        "PREV_REFUSAL_RATE"
+      ],
+      "metrics": {
+        "roc_auc": 0.7744,
+        "pr_auc": 0.2669,
+        "threshold": 0.1623,
+        "accuracy": 0.8664,
+        "precision": 0.2765,
+        "recall": 0.4046,
+        "f1": 0.3285,
+        "tp": 2009,
+        "fp": 5258,
+        "fn": 2956,
+        "tn": 51279,
+        "n": 61502,
+        "flagged_rate": 0.1182,
+        "mean_predicted_probability": 0.0762,
+        "observed_default_rate": 0.0807
+      },
+      "change_vs_as_trained": {
+        "median_abs_change": 0.0053,
+        "mean_abs_change": 0.012,
+        "p90_abs_change": 0.0316,
+        "share_abs_change_gt_0.05": 0.045,
+        "share_probability_higher": 0.4446,
+        "share_predicted_class_changed": 0.0322
+      }
+    },
+    "history_blanked_POS_CASH_balance": {
+      "description": "Only the 1 POS_CASH_balance aggregate(s) set to missing (partial history).",
+      "blanked_features": [
+        "POS_CNT_INSTALMENT_FUTURE_MEAN"
+      ],
+      "metrics": {
+        "roc_auc": 0.7752,
+        "pr_auc": 0.2638,
+        "threshold": 0.1623,
+        "accuracy": 0.8578,
+        "precision": 0.2631,
+        "recall": 0.4228,
+        "f1": 0.3243,
+        "tp": 2099,
+        "fp": 5880,
+        "fn": 2866,
+        "tn": 50657,
+        "n": 61502,
+        "flagged_rate": 0.1297,
+        "mean_predicted_probability": 0.0799,
+        "observed_default_rate": 0.0807
+      },
+      "change_vs_as_trained": {
+        "median_abs_change": 0.0041,
+        "mean_abs_change": 0.0094,
+        "p90_abs_change": 0.0238,
+        "share_abs_change_gt_0.05": 0.0265,
+        "share_probability_higher": 0.5742,
+        "share_predicted_class_changed": 0.0255
+      }
+    },
+    "history_blanked_installments_payments": {
+      "description": "Only the 4 installments_payments aggregate(s) set to missing (partial history).",
+      "blanked_features": [
+        "INST_LATE_SHARE",
+        "INST_DAYS_LATE_MEAN",
+        "INST_AMT_PAYMENT_SUM",
+        "INST_PAYMENT_SHORTFALL_MAX"
+      ],
+      "metrics": {
+        "roc_auc": 0.7708,
+        "pr_auc": 0.2576,
+        "threshold": 0.1623,
+        "accuracy": 0.8408,
+        "precision": 0.2443,
+        "recall": 0.4645,
+        "f1": 0.3202,
+        "tp": 2306,
+        "fp": 7134,
+        "fn": 2659,
+        "tn": 49403,
+        "n": 61502,
+        "flagged_rate": 0.1535,
+        "mean_predicted_probability": 0.0874,
+        "observed_default_rate": 0.0807
+      },
+      "change_vs_as_trained": {
+        "median_abs_change": 0.0086,
+        "mean_abs_change": 0.018,
+        "p90_abs_change": 0.0478,
+        "share_abs_change_gt_0.05": 0.0931,
+        "share_probability_higher": 0.6398,
+        "share_predicted_class_changed": 0.0507
+      }
+    },
+    "history_blanked_credit_card_balance": {
+      "description": "Only the 1 credit_card_balance aggregate(s) set to missing (partial history).",
+      "blanked_features": [
+        "CC_CNT_DRAWINGS_CURRENT_MEAN"
+      ],
+      "metrics": {
+        "roc_auc": 0.7762,
+        "pr_auc": 0.2657,
+        "threshold": 0.1623,
+        "accuracy": 0.8648,
+        "precision": 0.2759,
+        "recall": 0.4153,
+        "f1": 0.3316,
+        "tp": 2062,
+        "fp": 5411,
+        "fn": 2903,
+        "tn": 51126,
+        "n": 61502,
+        "flagged_rate": 0.1215,
+        "mean_predicted_probability": 0.0767,
+        "observed_default_rate": 0.0807
+      },
+      "change_vs_as_trained": {
+        "median_abs_change": 0.0,
+        "mean_abs_change": 0.0052,
+        "p90_abs_change": 0.0136,
+        "share_abs_change_gt_0.05": 0.0307,
+        "share_probability_higher": 0.1088,
+        "share_predicted_class_changed": 0.0155
+      }
+    },
+    "required_only": {
+      "description": "Only the 8 required application fields kept; all 17 optional fields (5 application + 12 history) set to missing.",
+      "blanked_features": [
+        "EXT_SOURCE_2",
+        "EXT_SOURCE_3",
+        "EXT_SOURCE_1",
+        "POS_CNT_INSTALMENT_FUTURE_MEAN",
+        "INST_LATE_SHARE",
+        "OCCUPATION_TYPE",
+        "PREV_CREDIT_TO_APPLICATION_MEAN",
+        "OWN_CAR_AGE",
+        "BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX",
+        "CC_CNT_DRAWINGS_CURRENT_MEAN",
+        "BUREAU_DAYS_CREDIT_MAX",
+        "INST_DAYS_LATE_MEAN",
+        "PREV_AMT_ANNUITY_MEAN",
+        "INST_AMT_PAYMENT_SUM",
+        "BUREAU_DAYS_CREDIT_ENDDATE_MAX",
+        "PREV_REFUSAL_RATE",
+        "INST_PAYMENT_SHORTFALL_MAX"
+      ],
+      "metrics": {
+        "roc_auc": 0.6654,
+        "pr_auc": 0.1602,
+        "threshold": 0.1623,
+        "accuracy": 0.8868,
+        "precision": 0.2259,
+        "recall": 0.1656,
+        "f1": 0.1911,
+        "tp": 822,
+        "fp": 2817,
+        "fn": 4143,
+        "tn": 53720,
+        "n": 61502,
+        "flagged_rate": 0.0592,
+        "mean_predicted_probability": 0.0851,
+        "observed_default_rate": 0.0807
+      },
+      "change_vs_as_trained": {
+        "median_abs_change": 0.0381,
+        "mean_abs_change": 0.053,
+        "p90_abs_change": 0.1078,
+        "share_abs_change_gt_0.05": 0.364,
+        "share_probability_higher": 0.6914,
+        "share_predicted_class_changed": 0.1282
+      }
+    }
+  }
+}

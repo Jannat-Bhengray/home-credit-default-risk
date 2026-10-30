@@ -4,7 +4,8 @@ import pandas as pd
 import pytest
 
 from src.config import PROCESSED_DIR
-from src.predict import predict, prepare_input
+from src.features import is_history_feature
+from src.predict import load_fallback_artifacts, predict, prepare_input
 
 
 def test_artifact_loads_and_predicts_probabilities(artifacts):
@@ -43,6 +44,26 @@ def test_predict_matches_pipeline_on_real_rows(artifacts):
     got = np.array([r["default_probability"] for r in results])
     assert np.allclose(got, expected, atol=1e-6)
     assert ((got >= 0) & (got <= 1)).all()
+
+
+def test_batch_scoring_keeps_compact_model_without_history(artifacts):
+    """Library/batch mode never routes to the fallback and adds no serving fields."""
+    pipeline, metadata = artifacts
+    record = {f["name"]: f["example"] for f in metadata["features"] if not is_history_feature(f["name"])}
+    result = predict([record], strict=False)[0]
+    expected = pipeline.predict_proba(prepare_input([record], metadata, strict=False)[0])[0, 1]
+    assert result["default_probability"] == pytest.approx(expected, abs=1e-6)
+    assert "model_name" not in result and "reliability" not in result and result["warnings"] == []
+
+
+def test_fallback_metadata_matches_its_pipeline():
+    fallback = load_fallback_artifacts()
+    if fallback is None:
+        pytest.skip("application-only fallback not trained")
+    pipeline, metadata = fallback
+    assert list(pipeline.feature_names_in_) == [f["name"] for f in metadata["features"]]
+    assert not any(is_history_feature(f["name"]) for f in metadata["features"])
+    assert set(metadata["reliability_levels"]) == {"standard", "reduced", "low"}
 
 
 def test_prepare_input_rejects_missing_required(metadata):

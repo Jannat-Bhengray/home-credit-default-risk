@@ -1,0 +1,267 @@
+{
+  "model_name": "application_only_hist_gradient_boosting",
+  "role": "fallback for requests without any credit-history field",
+  "trained_at_utc": "2026-10-30T17:48:53+00:00",
+  "sklearn_version": "1.9.1",
+  "pandas_version": "3.1.0",
+  "random_state": 42,
+  "target": {
+    "column": "TARGET",
+    "label_mapping": {
+      "0": "no_payment_difficulties",
+      "1": "payment_difficulties"
+    },
+    "positive_class_meaning": "payment difficulties (late payment on early instalments)"
+  },
+  "threshold": 0.15335218012343385,
+  "threshold_selection": "maximises F1 on out-of-fold training predictions",
+  "cost_optimal_threshold": 0.18,
+  "risk_bands": {
+    "low": [
+      0.0,
+      0.07667609006171693
+    ],
+    "medium": [
+      0.07667609006171693,
+      0.15335218012343385
+    ],
+    "high": [
+      0.15335218012343385,
+      1.0
+    ]
+  },
+  "best_params": {
+    "min_samples_leaf": 400,
+    "max_leaf_nodes": 63,
+    "max_features": 0.8,
+    "learning_rate": 0.03,
+    "l2_regularization": 0.0,
+    "class_weight": null
+  },
+  "best_params_source": "reused from the compact model (models/metadata.json); not re-tuned",
+  "features": [
+    {
+      "name": "EXT_SOURCE_2",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.0021,
+      "description": "Normalized score from external data source",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 0.855,
+      "example": 0.5662
+    },
+    {
+      "name": "EXT_SOURCE_3",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.1981,
+      "description": "Normalized score from external data source",
+      "type": "numeric",
+      "min": 0.0005,
+      "max": 0.896,
+      "example": 0.5353
+    },
+    {
+      "name": "AMT_ANNUITY",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Loan annuity",
+      "type": "numeric",
+      "min": 1616.0,
+      "max": 258026.0,
+      "example": 24903.0
+    },
+    {
+      "name": "EXT_SOURCE_1",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.5641,
+      "description": "Normalized score from external data source",
+      "type": "numeric",
+      "min": 0.0146,
+      "max": 0.9627,
+      "example": 0.5056
+    },
+    {
+      "name": "AMT_CREDIT",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Credit amount of the loan",
+      "type": "numeric",
+      "min": 45000.0,
+      "max": 4050000.0,
+      "example": 513000.0
+    },
+    {
+      "name": "AMT_GOODS_PRICE",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0009,
+      "description": "For consumer loans it is the price of the goods for which the loan is given",
+      "type": "numeric",
+      "min": 40500.0,
+      "max": 4050000.0,
+      "example": 450000.0
+    },
+    {
+      "name": "DAYS_EMPLOYED",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "How many days before the application the person started current employment",
+      "type": "numeric",
+      "min": -17912.0,
+      "max": 365243.0,
+      "example": -1216.0
+    },
+    {
+      "name": "DAYS_BIRTH",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Client's age in days at the time of application",
+      "type": "numeric",
+      "min": -25229.0,
+      "max": -7489.0,
+      "example": -15747.0
+    },
+    {
+      "name": "OCCUPATION_TYPE",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.313,
+      "description": "What kind of occupation does the client have",
+      "type": "categorical",
+      "categories": [
+        "Accountants",
+        "Cleaning staff",
+        "Cooking staff",
+        "Core staff",
+        "Drivers",
+        "HR staff",
+        "High skill tech staff",
+        "IT staff",
+        "Laborers",
+        "Low-skill Laborers",
+        "Managers",
+        "Medicine staff",
+        "Private service staff",
+        "Realty agents",
+        "Sales staff",
+        "Secretaries",
+        "Security staff",
+        "Waiters/barmen staff"
+      ],
+      "example": "Laborers"
+    },
+    {
+      "name": "NAME_FAMILY_STATUS",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Family status of the client",
+      "type": "categorical",
+      "categories": [
+        "Civil marriage",
+        "Married",
+        "Separated",
+        "Single / not married",
+        "Unknown",
+        "Widow"
+      ],
+      "example": "Married"
+    },
+    {
+      "name": "OWN_CAR_AGE",
+      "source": "application_{train|test}.csv",
+      "required": 0.0,
+      "missing_rate_train": 0.6596,
+      "description": "Age of client's car",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 91.0,
+      "example": 9.0
+    },
+    {
+      "name": "NAME_EDUCATION_TYPE",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "Level of highest education the client achieved",
+      "type": "categorical",
+      "categories": [
+        "Academic degree",
+        "Higher education",
+        "Incomplete higher",
+        "Lower secondary",
+        "Secondary / secondary special"
+      ],
+      "example": "Secondary / secondary special"
+    },
+    {
+      "name": "DAYS_ID_PUBLISH",
+      "source": "application_{train|test}.csv",
+      "required": 1.0,
+      "missing_rate_train": 0.0,
+      "description": "How many days before the application did client change the identity document with which he applied for the loan",
+      "type": "numeric",
+      "min": -7197.0,
+      "max": 0.0,
+      "example": -3256.0
+    }
+  ],
+  "train_rows": 246005,
+  "test_rows": 61502,
+  "cv": {
+    "experiment": "application-only | hist_gradient_boosting | 13 API application inputs",
+    "model": "hist_gradient_boosting",
+    "n_input_features": 13,
+    "cv_roc_auc_mean": 0.7585889532714662,
+    "cv_roc_auc_std": 0.002321120869588435,
+    "cv_pr_auc_mean": 0.2397036224467127,
+    "oof_threshold": 0.15335218012343385,
+    "oof_accuracy": 0.8466494583443426,
+    "oof_precision": 0.24119947848761408,
+    "oof_recall": 0.41918429003021146,
+    "oof_f1": 0.3062068965517241,
+    "fit_minutes": 1.7816432952880858
+  },
+  "test_metrics": {
+    "roc_auc": 0.7657,
+    "pr_auc": 0.2567,
+    "threshold": 0.1534,
+    "accuracy": 0.8486,
+    "precision": 0.2489,
+    "recall": 0.4336,
+    "f1": 0.3162,
+    "tn": 50039,
+    "fp": 6498,
+    "fn": 2812,
+    "tp": 2153,
+    "n": 61502,
+    "flagged_rate": 0.1407,
+    "mean_predicted_probability": 0.0802,
+    "observed_default_rate": 0.0807
+  },
+  "reliability_levels": {
+    "standard": {
+      "when": "at least one history field and at least one external score provided",
+      "scored_by": "compact_hist_gradient_boosting",
+      "test_roc_auc": 0.7796
+    },
+    "reduced": {
+      "when": "no history field provided, at least one external score provided",
+      "scored_by": "application_only_hist_gradient_boosting",
+      "test_roc_auc": 0.7657
+    },
+    "low": {
+      "when": "none of EXT_SOURCE_2, EXT_SOURCE_3, EXT_SOURCE_1 provided",
+      "scored_by": "compact_hist_gradient_boosting if history is provided, otherwise application_only_hist_gradient_boosting",
+      "test_roc_auc_with_history": 0.7251,
+      "test_roc_auc_without_history": 0.6929
+    }
+  }
+}

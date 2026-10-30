@@ -1,0 +1,17 @@
+model,group_type,group,n,observed_rate,mean_predicted,predicted_minus_observed_pp,brier,ece_10_bins,calibration_slope,calibration_intercept
+compact_hist_gradient_boosting,overall,all,61502,0.0807,0.0801,-0.06,0.0664,0.0019,0.996,0.002
+compact_hist_gradient_boosting,gender,F,40544,0.0699,0.0725,0.25,0.0588,0.0032,0.992,-0.059
+compact_hist_gradient_boosting,gender,M,20958,0.1016,0.0948,-0.68,0.0811,0.0068,0.983,0.053
+compact_hist_gradient_boosting,age_band,30-39,16481,0.0957,0.0936,-0.21,0.0763,0.0039,1.006,0.039
+compact_hist_gradient_boosting,age_band,40-49,15374,0.0755,0.0756,0.02,0.0621,0.0059,1.042,0.083
+compact_hist_gradient_boosting,age_band,50-59,13542,0.0638,0.0615,-0.23,0.0546,0.004,0.996,0.033
+compact_hist_gradient_boosting,age_band,60+,7152,0.0499,0.0485,-0.14,0.0449,0.0039,0.976,-0.031
+compact_hist_gradient_boosting,age_band,<30,8953,0.1124,0.1163,0.39,0.0907,0.0088,0.946,-0.136
+application_only_hist_gradient_boosting,overall,all,61502,0.0807,0.0802,-0.06,0.0672,0.0029,1.016,0.041
+application_only_hist_gradient_boosting,gender,F,40544,0.0699,0.0722,0.23,0.0597,0.0041,1.008,-0.02
+application_only_hist_gradient_boosting,gender,M,20958,0.1016,0.0956,-0.6,0.0819,0.0091,1.006,0.086
+application_only_hist_gradient_boosting,age_band,30-39,16481,0.0957,0.0938,-0.2,0.0772,0.0043,1.031,0.084
+application_only_hist_gradient_boosting,age_band,40-49,15374,0.0755,0.0762,0.08,0.0631,0.0077,1.041,0.075
+application_only_hist_gradient_boosting,age_band,50-59,13542,0.0638,0.0607,-0.31,0.0554,0.0056,1.03,0.127
+application_only_hist_gradient_boosting,age_band,60+,7152,0.0499,0.0488,-0.11,0.0454,0.008,1.022,0.084
+application_only_hist_gradient_boosting,age_band,<30,8953,0.1124,0.1164,0.4,0.0914,0.0071,0.976,-0.086

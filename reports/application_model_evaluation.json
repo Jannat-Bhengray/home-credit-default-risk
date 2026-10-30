@@ -1,0 +1,321 @@
+{
+  "created_utc": "2026-10-30T17:48:53+00:00",
+  "methodology": {
+    "training": "HistGradientBoosting with the compact model's tuned settings, fitted on the same 246,005 training rows; 3-fold stratified CV with the same folds",
+    "feature_choice": "served fallback = the 13 application inputs of the API schema (fixed in advance); comparison variant = top 25 of the application columns by permutation importance on a training-only validation split",
+    "threshold": "F1-optimal on the fallback's own out-of-fold predictions",
+    "test_set": "the same held-out split (61,502 rows) used for every reported test metric",
+    "missing_inputs": "simulated by setting the inputs to NaN, as an omitted API field becomes",
+    "label_column": "TARGET",
+    "label_mapping": {
+      "0": "no_payment_difficulties",
+      "1": "payment_difficulties"
+    }
+  },
+  "cv_experiments": [
+    {
+      "experiment": "application-only | hist_gradient_boosting | 13 API application inputs",
+      "model": "hist_gradient_boosting",
+      "n_input_features": 13,
+      "cv_roc_auc_mean": 0.7585889532714662,
+      "cv_roc_auc_std": 0.002321120869588435,
+      "cv_pr_auc_mean": 0.2397036224467127,
+      "oof_threshold": 0.15335218012343385,
+      "oof_accuracy": 0.8466494583443426,
+      "oof_precision": 0.24119947848761408,
+      "oof_recall": 0.41918429003021146,
+      "oof_f1": 0.3062068965517241,
+      "fit_minutes": 1.7816432952880858
+    },
+    {
+      "experiment": "application-only | hist_gradient_boosting | top 25 of 75 application inputs",
+      "model": "hist_gradient_boosting",
+      "n_input_features": 25,
+      "cv_roc_auc_mean": 0.7613012556887732,
+      "cv_roc_auc_std": 0.0027289943198115212,
+      "cv_pr_auc_mean": 0.2448316642495106,
+      "oof_threshold": 0.1536195767341051,
+      "oof_accuracy": 0.8485518587020588,
+      "oof_precision": 0.2449942833690012,
+      "oof_recall": 0.4207955689828802,
+      "oof_f1": 0.30968483074243575,
+      "fit_minutes": 2.859057823816935
+    },
+    {
+      "experiment": "application-only | hist_gradient_boosting | tuned | all 75 application inputs",
+      "model": "hist_gradient_boosting",
+      "n_input_features": 75,
+      "cv_roc_auc_mean": 0.7614850120320643,
+      "cv_roc_auc_std": 0.002139218642842761,
+      "cv_pr_auc_mean": 0.2442685498950019,
+      "oof_threshold": 0.15058663391112848,
+      "oof_accuracy": 0.8456210239629276,
+      "oof_precision": 0.24189412502136873,
+      "oof_recall": 0.42749244712990936,
+      "oof_f1": 0.308963208268132,
+      "fit_minutes": 5.0950741847356165
+    }
+  ],
+  "top_application_features": [
+    "EXT_SOURCE_3",
+    "EXT_SOURCE_2",
+    "AMT_ANNUITY",
+    "AMT_CREDIT",
+    "EXT_SOURCE_1",
+    "AMT_GOODS_PRICE",
+    "DAYS_EMPLOYED",
+    "DAYS_BIRTH",
+    "NAME_EDUCATION_TYPE",
+    "OCCUPATION_TYPE",
+    "OWN_CAR_AGE",
+    "NAME_FAMILY_STATUS",
+    "DAYS_ID_PUBLISH",
+    "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "ORGANIZATION_TYPE",
+    "REGION_RATING_CLIENT_W_CITY",
+    "DAYS_LAST_PHONE_CHANGE",
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "NAME_CONTRACT_TYPE",
+    "FLAG_DOCUMENT_3",
+    "HOUR_APPR_PROCESS_START",
+    "AMT_INCOME_TOTAL",
+    "REG_CITY_NOT_LIVE_CITY",
+    "DAYS_REGISTRATION",
+    "FLAG_WORK_PHONE"
+  ],
+  "thresholds": {
+    "application_only_model": 0.15335218012343385,
+    "compact_model": 0.16225692996883964
+  },
+  "test_conditions": {
+    "no_history__application_inputs_given": {
+      "description": "Request with the 13 application inputs and no history fields.",
+      "application_only_model": {
+        "roc_auc": 0.7657,
+        "pr_auc": 0.2567,
+        "threshold": 0.1534,
+        "accuracy": 0.8486,
+        "precision": 0.2489,
+        "recall": 0.4336,
+        "f1": 0.3162,
+        "tn": 50039,
+        "fp": 6498,
+        "fn": 2812,
+        "tp": 2153,
+        "n": 61502,
+        "flagged_rate": 0.1407,
+        "mean_predicted_probability": 0.0802,
+        "observed_default_rate": 0.0807
+      },
+      "compact_model_history_blanked": {
+        "roc_auc": 0.7523,
+        "pr_auc": 0.2451,
+        "threshold": 0.1623,
+        "accuracy": 0.84,
+        "precision": 0.2347,
+        "recall": 0.4346,
+        "f1": 0.3048,
+        "tn": 49502,
+        "fp": 7035,
+        "fn": 2807,
+        "tp": 2158,
+        "n": 61502,
+        "flagged_rate": 0.1495,
+        "mean_predicted_probability": 0.0886,
+        "observed_default_rate": 0.0807
+      },
+      "application_only_top25_variant (needs fields the API doesn't collect)": {
+        "roc_auc": 0.7662,
+        "pr_auc": 0.2573,
+        "threshold": 0.1536,
+        "accuracy": 0.8516,
+        "precision": 0.2526,
+        "recall": 0.4278,
+        "f1": 0.3176,
+        "tn": 50251,
+        "fp": 6286,
+        "fn": 2841,
+        "tp": 2124,
+        "n": 61502,
+        "flagged_rate": 0.1367,
+        "mean_predicted_probability": 0.0802,
+        "observed_default_rate": 0.0807
+      }
+    },
+    "no_history__no_external_scores": {
+      "description": "No history and no EXT_SOURCE_2, EXT_SOURCE_3, EXT_SOURCE_1; the other application inputs given.",
+      "application_only_model": {
+        "roc_auc": 0.6929,
+        "pr_auc": 0.1753,
+        "threshold": 0.1534,
+        "accuracy": 0.8675,
+        "precision": 0.2202,
+        "recall": 0.2522,
+        "f1": 0.2351,
+        "tn": 52102,
+        "fp": 4435,
+        "fn": 3713,
+        "tp": 1252,
+        "n": 61502,
+        "flagged_rate": 0.0925,
+        "mean_predicted_probability": 0.0826,
+        "observed_default_rate": 0.0807
+      },
+      "compact_model": {
+        "roc_auc": 0.6675,
+        "pr_auc": 0.1608,
+        "threshold": 0.1623,
+        "accuracy": 0.8896,
+        "precision": 0.2286,
+        "recall": 0.1547,
+        "f1": 0.1845,
+        "tn": 53945,
+        "fp": 2592,
+        "fn": 4197,
+        "tp": 768,
+        "n": 61502,
+        "flagged_rate": 0.0546,
+        "mean_predicted_probability": 0.0784,
+        "observed_default_rate": 0.0807
+      }
+    },
+    "required_only": {
+      "description": "Only the 8 required fields; all other inputs missing.",
+      "application_only_model": {
+        "roc_auc": 0.6905,
+        "pr_auc": 0.1711,
+        "threshold": 0.1534,
+        "accuracy": 0.8681,
+        "precision": 0.2203,
+        "recall": 0.2495,
+        "f1": 0.234,
+        "tn": 52151,
+        "fp": 4386,
+        "fn": 3726,
+        "tp": 1239,
+        "n": 61502,
+        "flagged_rate": 0.0915,
+        "mean_predicted_probability": 0.0866,
+        "observed_default_rate": 0.0807
+      },
+      "compact_model": {
+        "roc_auc": 0.6654,
+        "pr_auc": 0.1602,
+        "threshold": 0.1623,
+        "accuracy": 0.8868,
+        "precision": 0.2259,
+        "recall": 0.1656,
+        "f1": 0.1911,
+        "tn": 53720,
+        "fp": 2817,
+        "fn": 4143,
+        "tp": 822,
+        "n": 61502,
+        "flagged_rate": 0.0592,
+        "mean_predicted_probability": 0.0851,
+        "observed_default_rate": 0.0807
+      }
+    },
+    "history_given__no_external_scores": {
+      "description": "All history fields given, external scores missing (compact model only).",
+      "compact_model": {
+        "roc_auc": 0.7251,
+        "pr_auc": 0.2033,
+        "threshold": 0.1623,
+        "accuracy": 0.8671,
+        "precision": 0.2397,
+        "recall": 0.2975,
+        "f1": 0.2655,
+        "tn": 51853,
+        "fp": 4684,
+        "fn": 3488,
+        "tp": 1477,
+        "n": 61502,
+        "flagged_rate": 0.1002,
+        "mean_predicted_probability": 0.0829,
+        "observed_default_rate": 0.0807
+      }
+    },
+    "genuinely_no_history_applicants": {
+      "description": "The 432 test applicants with no value in any history input.",
+      "application_only_model": {
+        "roc_auc": 0.7747,
+        "pr_auc": 0.3153,
+        "threshold": 0.1534,
+        "accuracy": 0.8912,
+        "precision": 0.2581,
+        "recall": 0.25,
+        "f1": 0.254,
+        "tn": 377,
+        "fp": 23,
+        "fn": 24,
+        "tp": 8,
+        "n": 432,
+        "flagged_rate": 0.0718,
+        "mean_predicted_probability": 0.063,
+        "observed_default_rate": 0.0741
+      },
+      "compact_model": {
+        "roc_auc": 0.7893,
+        "pr_auc": 0.2932,
+        "threshold": 0.1623,
+        "accuracy": 0.875,
+        "precision": 0.2105,
+        "recall": 0.25,
+        "f1": 0.2286,
+        "tn": 370,
+        "fp": 30,
+        "fn": 24,
+        "tp": 8,
+        "n": 432,
+        "flagged_rate": 0.088,
+        "mean_predicted_probability": 0.066,
+        "observed_default_rate": 0.0741
+      }
+    }
+  },
+  "reliability_levels": {
+    "standard": {
+      "when": "at least one history field and at least one external score provided",
+      "scored_by": "compact_hist_gradient_boosting",
+      "test_roc_auc": 0.7796
+    },
+    "reduced": {
+      "when": "no history field provided, at least one external score provided",
+      "scored_by": "application_only_hist_gradient_boosting",
+      "test_roc_auc": 0.7657
+    },
+    "low": {
+      "when": "none of EXT_SOURCE_2, EXT_SOURCE_3, EXT_SOURCE_1 provided",
+      "scored_by": "compact_hist_gradient_boosting if history is provided, otherwise application_only_hist_gradient_boosting",
+      "test_roc_auc_with_history": 0.7251,
+      "test_roc_auc_without_history": 0.6929
+    }
+  },
+  "application_only_calibration_by_decile": {
+    "mean_predicted": [
+      0.0123,
+      0.0202,
+      0.0272,
+      0.0352,
+      0.0449,
+      0.0575,
+      0.0754,
+      0.102,
+      0.1493,
+      0.2776
+    ],
+    "observed_rate": [
+      0.0135,
+      0.0177,
+      0.0259,
+      0.0335,
+      0.0446,
+      0.0554,
+      0.0885,
+      0.1003,
+      0.1473,
+      0.2806
+    ]
+  }
+}

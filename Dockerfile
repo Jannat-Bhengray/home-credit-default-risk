@@ -25,7 +25,7 @@ RUN pip install -r requirements-api.txt
 # Application code and the trained compact pipeline (not the full model / data)
 COPY src/ src/
 COPY app/ app/
-COPY models/model.joblib models/metadata.json models/
+COPY models/model.joblib models/metadata.json models/application_model.joblib models/application_metadata.json models/
 
 # Run as an unprivileged user
 RUN useradd --create-home appuser && chown -R appuser /app

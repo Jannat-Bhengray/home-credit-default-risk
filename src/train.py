@@ -103,6 +103,11 @@ def load_training_data(sample: int | None = None):
     return X, y, row_report
 
 
+def held_out_split(X: pd.DataFrame, y: pd.Series):
+    """The fixed stratified 80/20 split; every evaluation reuses this exact test set."""
+    return train_test_split(X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE)
+
+
 # --------------------------------------------------------------------------- #
 # Cross-validation helper
 # --------------------------------------------------------------------------- #
@@ -190,8 +195,7 @@ def main(quick: bool = False) -> None:
 
     # 1-2. Data and the untouched hold-out test split ------------------------
     X, y, row_report = load_training_data(sample=20_000 if quick else None)
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=TEST_SIZE, stratify=y, random_state=RANDOM_STATE)
+    X_train, X_test, y_train, y_test = held_out_split(X, y)
     log(f"train={X_train.shape} test={X_test.shape} "
         f"positive rate train={y_train.mean():.4f} test={y_test.mean():.4f}")
 

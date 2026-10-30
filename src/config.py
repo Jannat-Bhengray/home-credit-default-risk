@@ -35,3 +35,6 @@ N_COMPACT_FEATURES = 25      # size of the API-serving model's input set
 MODEL_PATH = MODELS_DIR / "model.joblib"            # compact serving pipeline
 FULL_MODEL_PATH = MODELS_DIR / "full_model.joblib"  # full analysis pipeline
 METADATA_PATH = MODELS_DIR / "metadata.json"
+# Application-only fallback, used by the API when a request has no history fields
+APP_MODEL_PATH = MODELS_DIR / "application_model.joblib"
+APP_METADATA_PATH = MODELS_DIR / "application_metadata.json"

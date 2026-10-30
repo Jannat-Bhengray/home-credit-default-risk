@@ -18,7 +18,9 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.config import ID_COL, LABEL_MAPPING, METADATA_PATH, MODEL_PATH, PROCESSED_DIR, REPORTS_DIR
+from src.config import (APP_METADATA_PATH, APP_MODEL_PATH, ID_COL, LABEL_MAPPING, METADATA_PATH,
+                        MODEL_PATH, PROCESSED_DIR, REPORTS_DIR)
+from src.features import is_history_feature
 
 
 @lru_cache(maxsize=1)
@@ -30,6 +32,18 @@ def load_artifacts(model_path: Path = MODEL_PATH, metadata_path: Path = METADATA
     pipeline = joblib.load(model_path)
     metadata = json.loads(Path(metadata_path).read_text())
     return pipeline, metadata
+
+
+@lru_cache(maxsize=1)
+def load_fallback_artifacts():
+    """(pipeline, metadata) of the application-only fallback, or None if unavailable.
+
+    The fallback is optional: without it, every request is scored by the compact model.
+    """
+    try:
+        return joblib.load(APP_MODEL_PATH), json.loads(APP_METADATA_PATH.read_text())
+    except (OSError, ValueError, EOFError):  # missing or unreadable artifact
+        return None
 
 
 def prepare_input(records: list[dict], metadata: dict,
@@ -74,6 +88,54 @@ def prepare_input(records: list[dict], metadata: dict,
     return df, warnings
 
 
+def missing_history_warning(record: dict, metadata: dict) -> str | None:
+    """Warning naming the credit-history inputs a request did not provide (None if all given).
+
+    Omitted history is scored as "no record in that table", which can change the
+    prediction substantially (see reports/stress_test_missing_history.json).
+    """
+    history = [f["name"] for f in metadata["features"] if is_history_feature(f["name"])]
+    missing = [name for name in history if record.get(name) is None]
+    if not missing:
+        return None
+    count = f"all {len(history)}" if len(missing) == len(history) else f"{len(missing)} of {len(history)}"
+    return (f"credit-history fields not provided ({count}): {', '.join(missing)}. "
+            "They are scored as 'no record in that history table', so the prediction may differ "
+            "substantially from one made with the applicant's actual history.")
+
+
+def assess_reliability(record: dict, metadata: dict, fallback, routed: bool) -> tuple[str, list[str]]:
+    """Reliability level of a served score plus the warnings that explain it.
+
+    standard: some history and an external score were given (compact model)
+    reduced:  no history field was given (application-only fallback model)
+    low:      no external score was given, whichever model scored it
+    The test ROC-AUC for each level comes from models/application_metadata.json.
+    """
+    history = [f["name"] for f in metadata["features"] if is_history_feature(f["name"])]
+    ext_sources = [f["name"] for f in metadata["features"] if f["name"].startswith("EXT_SOURCE_")]
+    levels = fallback[1].get("reliability_levels", {}) if fallback else {}
+    standard_auc = levels.get("standard", {}).get("test_roc_auc")
+    has_history = any(record.get(name) is not None for name in history)
+    messages = []
+    if routed:
+        level, auc = "reduced", levels.get("reduced", {}).get("test_roc_auc")
+        detail = f" (test ROC-AUC {auc}, against {standard_auc} for the compact model with history)" if auc else ""
+        messages.append("no credit-history field provided: scored with the application-only fallback "
+                        f"model{detail}. Supply the history fields if the applicant has a credit history.")
+    else:
+        level = "standard" if has_history else "reduced"
+        if (message := missing_history_warning(record, metadata)) is not None:
+            messages.append(message)
+    if ext_sources and not any(record.get(name) is not None for name in ext_sources):
+        level = "low"
+        auc = levels.get("low", {}).get("test_roc_auc_with_history" if has_history else "test_roc_auc_without_history")
+        detail = f" (test ROC-AUC {auc} for this input pattern, against {standard_auc} with full inputs)" if auc else ""
+        messages.append(f"no external credit score ({', '.join(ext_sources)}) provided: reliability is low"
+                        f"{detail}. Treat this score as a rough indication only.")
+    return level, messages
+
+
 def risk_band(probability: float, metadata: dict) -> str:
     for band, (low, high) in metadata["risk_bands"].items():
         if low <= probability < high:
@@ -81,23 +143,42 @@ def risk_band(probability: float, metadata: dict) -> str:
     return "high"
 
 
-def predict(records: list[dict], strict: bool = True) -> list[dict]:
-    """Score applicants; returns one result dict per input record."""
+def predict(records: list[dict], strict: bool = True, serving: bool = False) -> list[dict]:
+    """Score applicants; returns one result dict per input record.
+
+    serving=True is the API mode. Records without any history field are scored by
+    the application-only fallback model, if one is trained. Each result also gets
+    the scoring model's name, a reliability level and explanatory warnings. Batch
+    scoring leaves it off: NaN history in a real data file means the applicant
+    genuinely has no record, which the compact model was trained on.
+    """
     pipeline, metadata = load_artifacts()
-    X, warnings = prepare_input(records, metadata, strict=strict)
-    probabilities = pipeline.predict_proba(X)[:, 1]
-    threshold = metadata["threshold"]
-    results = []
-    for p, w in zip(probabilities, warnings):
-        predicted_class = int(p >= threshold)
-        results.append({
-            "default_probability": round(float(p), 6),
-            "predicted_class": predicted_class,
-            "predicted_label": LABEL_MAPPING[predicted_class],
-            "risk_band": risk_band(float(p), metadata),
-            "threshold": round(float(threshold), 6),
-            "warnings": w,
-        })
+    fallback = load_fallback_artifacts() if serving else None
+    history = [f["name"] for f in metadata["features"] if is_history_feature(f["name"])]
+    routed = [fallback is not None and all(r.get(name) is None for name in history) for r in records]
+
+    results: list[dict | None] = [None] * len(records)
+    routes = [(False, (pipeline, metadata))] + ([(True, fallback)] if fallback is not None else [])
+    for use_fallback, (pipe, meta) in routes:
+        idx = [i for i, r in enumerate(routed) if r == use_fallback]
+        if not idx:
+            continue
+        X, warnings = prepare_input([records[i] for i in idx], meta, strict=strict)
+        threshold = meta["threshold"]
+        for i, p, w in zip(idx, pipe.predict_proba(X)[:, 1], warnings):
+            predicted_class = int(p >= threshold)
+            results[i] = {
+                "default_probability": round(float(p), 6),
+                "predicted_class": predicted_class,
+                "predicted_label": LABEL_MAPPING[predicted_class],
+                "risk_band": risk_band(float(p), meta),
+                "threshold": round(float(threshold), 6),
+                "warnings": w,
+            }
+            if serving:
+                level, messages = assess_reliability(records[i], metadata, fallback, use_fallback)
+                results[i]["warnings"].extend(messages)
+                results[i].update(model_name=meta["model_name"], reliability=level)
     return results
 
 
